@@ -1,17 +1,12 @@
-package org.hiero.base.implementation;
+package org.hiero.web3j;
 
 import java.util.List;
 import java.util.Objects;
-import org.hiero.base.data.EventLog;
 import org.jspecify.annotations.NonNull;
 import org.web3j.abi.datatypes.Type;
 import org.web3j.protocol.core.methods.response.Log;
 
-/**
- * Internal factory that creates {@link EventLog} instances from the Web3j {@link Log} type. This
- * class is part of the implementation and not of the public API, so that the Web3j {@code Log} type
- * does not leak into the public API.
- */
+/** Factory that creates {@link EventLog} instances from the Web3j {@link Log} type. */
 public final class EventLogFactory {
 
   private EventLogFactory() {}

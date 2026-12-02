@@ -1,10 +1,8 @@
-package org.hiero.base.test;
+package org.hiero.web3j;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
-import org.hiero.base.data.EventLog;
-import org.hiero.base.implementation.EventLogFactory;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
