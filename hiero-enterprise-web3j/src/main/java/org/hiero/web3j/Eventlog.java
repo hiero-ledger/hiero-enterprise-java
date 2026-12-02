@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Objects;
 import org.jspecify.annotations.NonNull;
 import org.web3j.abi.datatypes.Type;
+import org.web3j.protocol.core.methods.response.Log;
 
 /**
  * Represents a decoded smart contract event (log entry) that has been emitted by a contract and
@@ -58,5 +59,35 @@ public record EventLog(
     topics = List.copyOf(topics);
     indexedValues = List.copyOf(indexedValues);
     nonIndexedValues = List.copyOf(nonIndexedValues);
+  }
+
+  /**
+   * Creates an {@link EventLog} by copying the raw fields of the given Web3j log and attaching the
+   * already decoded parameter values.
+   *
+   * @param log the raw log received from Web3j
+   * @param indexedValues the decoded values of the indexed event parameters
+   * @param nonIndexedValues the decoded values of the non-indexed event parameters
+   * @return the event log
+   * @throws NullPointerException if one of the arguments or one of the mandatory log fields (for
+   *     example the block hash of a pending log) is {@code null}
+   */
+  @NonNull
+  public static EventLog of(
+      @NonNull final Log log,
+      @NonNull final List<Type> indexedValues,
+      @NonNull final List<Type> nonIndexedValues) {
+    Objects.requireNonNull(log, "log must not be null");
+    return new EventLog(
+        log.getAddress(),
+        log.getTopics(),
+        log.getBlockHash(),
+        log.getLogIndex(),
+        log.getBlockNumber(),
+        log.getTransactionHash(),
+        log.getTransactionIndex(),
+        log.getData(),
+        indexedValues,
+        nonIndexedValues);
   }
 }

@@ -77,7 +77,7 @@ public class EventLogTest {
         List.of(new Uint256(BigInteger.valueOf(42)), new Utf8String("hi"));
 
     // when
-    final EventLog eventLog = EventLogFactory.create(createLog(), indexed, nonIndexed);
+    final EventLog eventLog = EventLogFactory.of(createLog(), indexed, nonIndexed);
 
     // then
     Assertions.assertEquals(CONTRACT_ADDRESS, eventLog.address());
@@ -95,7 +95,7 @@ public class EventLogTest {
   @Test
   void testEmptyValueListsAreAllowed() {
     // when
-    final EventLog eventLog = EventLogFactory.create(createLog(), List.of(), List.of());
+    final EventLog eventLog = EventLogFactory.of(createLog(), List.of(), List.of());
 
     // then
     Assertions.assertTrue(eventLog.indexedValues().isEmpty());
@@ -137,7 +137,7 @@ public class EventLogTest {
   void testExposedListsAreImmutable() {
     // given
     final EventLog eventLog =
-        EventLogFactory.create(createLog(), List.of(), List.of(new Uint256(BigInteger.ONE)));
+        EventLogFactory.of(createLog(), List.of(), List.of(new Uint256(BigInteger.ONE)));
 
     // then
     Assertions.assertThrows(UnsupportedOperationException.class, () -> eventLog.topics().clear());
@@ -187,6 +187,6 @@ public class EventLogTest {
   @Test
   void testFactoryRejectsNullLog() {
     Assertions.assertThrows(
-        NullPointerException.class, () -> EventLogFactory.create(null, List.of(), List.of()));
+        NullPointerException.class, () -> EventLogFactory.of(null, List.of(), List.of()));
   }
 }

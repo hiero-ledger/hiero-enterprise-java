@@ -1,5 +1,3 @@
-package org.hiero.web3j;
-
 import java.math.BigInteger;
 import java.util.List;
 import java.util.Objects;

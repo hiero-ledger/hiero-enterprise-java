@@ -11,7 +11,6 @@ open module org.hiero.base.test {
   requires org.slf4j;
   requires abi;
   requires tools.jackson.databind;
-  requires tuweni.units;
 
   provides NetworkSettingsProvider with
       SoloActionNetworkSettingsProvider;
