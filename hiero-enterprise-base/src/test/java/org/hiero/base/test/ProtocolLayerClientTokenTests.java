@@ -318,16 +318,17 @@ public class ProtocolLayerClientTokenTests {
             TokenType.NON_FUNGIBLE_UNIQUE,
             operator.privateKey(),
             null,
+            null,
+            null,
+            null,
+            null,
             operator.privateKey());
-
     final TokenId tokenId =
         protocolLayerClient.executeTokenCreateTransaction(tokenCreateRequest).tokenId();
-
     // when
     final TokenPauseRequest pauseRequest = TokenPauseRequest.of(tokenId, operator.privateKey());
-
     final TokenPauseResult pauseResult =
-        protocolLayerClient.executePauseTokenTransaction(pauseRequest);
+        protocolLayerClient.executeTokenPauseTransaction(pauseRequest);
 
     // then
     Assertions.assertNotNull(pauseResult);
@@ -347,29 +348,44 @@ public class ProtocolLayerClientTokenTests {
             operator.accountId(),
             operator.privateKey(),
             TokenType.NON_FUNGIBLE_UNIQUE,
+            operator.privateKey(),
+            null,
+            null,
             null,
             null,
             null,
             operator.privateKey());
-
     final TokenId tokenId =
         protocolLayerClient.executeTokenCreateTransaction(tokenCreateRequest).tokenId();
-
     final TokenPauseRequest pauseRequest = TokenPauseRequest.of(tokenId, operator.privateKey());
-
-    protocolLayerClient.executePauseTokenTransaction(pauseRequest);
-
+    protocolLayerClient.executeTokenPauseTransaction(pauseRequest);
     // when
     final TokenUnpauseRequest unpauseRequest =
         TokenUnpauseRequest.of(tokenId, operator.privateKey());
-
     final TokenUnpauseResult unpauseResult =
-        protocolLayerClient.executeUnpauseTokenTransaction(unpauseRequest);
-
+        protocolLayerClient.executeTokenUnpauseTransaction(unpauseRequest);
     // then
     Assertions.assertNotNull(unpauseResult);
     Assertions.assertNotNull(unpauseResult.transactionId());
     Assertions.assertEquals(Status.SUCCESS, unpauseResult.status());
+  }
+
+  @Test
+  void testPauseNftWithoutPauseKeyFails() throws Exception {
+    // given: NFT type without a pause key
+    final TokenCreateRequest tokenCreateRequest =
+        TokenCreateRequest.of(
+            "NoPauseKey NFT",
+            "NPK",
+            TokenType.NON_FUNGIBLE_UNIQUE,
+            hieroTestContext.getOperatorAccount());
+    final TokenId tokenId =
+        protocolLayerClient.executeTokenCreateTransaction(tokenCreateRequest).tokenId();
+    final TokenPauseRequest request =
+        TokenPauseRequest.of(tokenId, hieroTestContext.getOperatorAccount().privateKey());
+    // then
+    Assertions.assertThrows(
+        HieroException.class, () -> protocolLayerClient.executeTokenPauseTransaction(request));
   }
 
   @Test

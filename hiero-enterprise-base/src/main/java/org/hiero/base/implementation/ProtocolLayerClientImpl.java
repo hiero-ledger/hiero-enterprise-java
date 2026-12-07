@@ -903,7 +903,7 @@ public class ProtocolLayerClientImpl implements ProtocolLayerClient {
   }
 
   @Override
-  public TokenPauseResult executePauseTokenTransaction(@NonNull final TokenPauseRequest request)
+  public TokenPauseResult executeTokenPauseTransaction(@NonNull final TokenPauseRequest request)
       throws HieroException {
     Objects.requireNonNull(request, "request must not be null");
     try {
@@ -924,7 +924,7 @@ public class ProtocolLayerClientImpl implements ProtocolLayerClient {
   }
 
   @Override
-  public TokenUnpauseResult executeUnpauseTokenTransaction(
+  public TokenUnpauseResult executeTokenUnpauseTransaction(
       @NonNull final TokenUnpauseRequest request) throws HieroException {
     Objects.requireNonNull(request, "request must not be null");
     try {

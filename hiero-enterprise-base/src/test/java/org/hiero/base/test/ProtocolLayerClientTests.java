@@ -83,9 +83,9 @@ public class ProtocolLayerClientTests {
     Assertions.assertThrows(
         NullPointerException.class, () -> client.executeWipeTokenTransaction(null));
     Assertions.assertThrows(
-        NullPointerException.class, () -> client.executePauseTokenTransaction(null));
+        NullPointerException.class, () -> client.executeTokenPauseTransaction(null));
     Assertions.assertThrows(
-        NullPointerException.class, () -> client.executeUnpauseTokenTransaction(null));
+        NullPointerException.class, () -> client.executeTokenUnpauseTransaction(null));
     Assertions.assertThrows(
         NullPointerException.class, () -> client.executeMintTokenTransaction(null));
     Assertions.assertThrows(

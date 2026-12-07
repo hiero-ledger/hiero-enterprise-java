@@ -399,7 +399,7 @@ public interface ProtocolLayerClient {
    * @return the result of the token pause transaction
    * @throws HieroException if the transaction could not be executed
    */
-  @NonNull TokenPauseResult executePauseTokenTransaction(@NonNull final TokenPauseRequest request)
+  @NonNull TokenPauseResult executeTokenPauseTransaction(@NonNull final TokenPauseRequest request)
       throws HieroException;
 
   /**
@@ -409,7 +409,7 @@ public interface ProtocolLayerClient {
    * @return the result of the token unpause transaction
    * @throws HieroException if the transaction could not be executed
    */
-  @NonNull TokenUnpauseResult executeUnpauseTokenTransaction(
+  @NonNull TokenUnpauseResult executeTokenUnpauseTransaction(
       @NonNull final TokenUnpauseRequest request) throws HieroException;
 
   /**

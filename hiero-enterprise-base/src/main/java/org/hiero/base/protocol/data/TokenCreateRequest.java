@@ -285,7 +285,8 @@ public record TokenCreateRequest(
         freezeKey,
         kycKey,
         null,
-        feeScheduleKey);
+        feeScheduleKey,
+        null);
   }
 
   /**
@@ -325,7 +326,7 @@ public record TokenCreateRequest(
         wipeKey,
         freezeKey,
         kycKey,
-        pauseKey,
-        feeScheduleKey);
+        feeScheduleKey,
+        pauseKey);
   }
 }

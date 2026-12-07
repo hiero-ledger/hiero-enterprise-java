@@ -76,18 +76,18 @@
 | `wipeNft(TokenId tokenId, long serialNumber, AccountId accountId, PrivateKey wipeKey)` | Wipes a single NFT using a custom wipe key. Returns total supply. |
 | `wipeNfts(TokenId tokenId, Set<Long> serialNumbers, AccountId accountId)` | Wipes multiple NFTs from an account using the operator wipe key. Returns total supply. |
 | `wipeNfts(TokenId tokenId, Set<Long> serialNumbers, AccountId accountId, PrivateKey wipeKey)` | Wipes multiple NFTs using a custom wipe key. Returns total supply. |
-| `pauseNfts(TokenId tokenId, PrivateKey pauseKey)` | pauses the NFT's from an account using the pause key.
-| `unpauseNfts(TokenId tokenId, , PrivateKey pauseKey)` | unpauses the NFT's from an account using the pause key.
-| `transferNft(TokenId tokenId, long serialNumber, AccountId fromAccountId, PrivateKey fromAccountKey, AccountId toAccountId)` | Transfers an NFT between accounts. |
-| `transferNft(TokenId tokenId, long serialNumber, Account fromAccount, AccountId toAccountId)` | Transfers an NFT using an account object as sender. |
-| `transferNfts(TokenId tokenId, List<Long> serialNumbers, AccountId fromAccountId, PrivateKey fromAccountKey, AccountId toAccountId)` | Transfers multiple NFTs between accounts. |
-| `transferNfts(TokenId tokenId, List<Long> serialNumbers, Account fromAccount, AccountId toAccountId)` | Transfers multiple NFTs using an account object as sender. |
-| `transferApprovedNft(TokenId tokenId, long serialNumber, AccountId ownerAccountId, AccountId spenderAccountId, PrivateKey spenderAccountKey, AccountId toAccountId)` | Transfers an NFT on behalf of its owner using a spender allowance. |
-| `transferApprovedNft(TokenId tokenId, long serialNumber, AccountId ownerAccountId, Account spenderAccount, AccountId toAccountId)` | Transfers an NFT on behalf of its owner using an account object as spender. |
-| `transferApprovedNfts(TokenId tokenId, List<Long> serialNumbers, AccountId ownerAccountId, AccountId spenderAccountId, PrivateKey spenderAccountKey, AccountId toAccountId)` | Transfers multiple NFTs on behalf of their owner using a spender allowance. |
-| `transferApprovedNfts(TokenId tokenId, List<Long> serialNumbers, AccountId ownerAccountId, Account spenderAccount, AccountId toAccountId)` | Transfers multiple NFTs on behalf of their owner using an account object as spender. |
-| `transferApprovedNfts(Map<TokenId, Map<Long, AccountId>> nftTransfers, AccountId ownerAccountId, AccountId spenderAccountId, PrivateKey spenderAccountKey)` | Transfers NFTs of multiple NFT types on behalf of their owner, each to its own receiver. |
-| `transferApprovedNfts(Map<TokenId, Map<Long, AccountId>> nftTransfers, AccountId ownerAccountId, Account spenderAccount)` | Transfers NFTs of multiple NFT types on behalf of their owner using an account object as spender. |
+| `createNftType(String name, String symbol, PrivateKey supplierKey, PrivateKey metadataKey, PrivateKey kycKey, PrivateKey feeScheduleKey, PrivateKey pauseKey)` | Creates an NFT type with optional metadata, KYC, fee schedule, and pause keys; operator is treasury. |
+| `createNftType(String name, String symbol, AccountId treasuryAccountId, PrivateKey treasuryKey, PrivateKey supplierKey, PrivateKey metadataKey, PrivateKey kycKey, PrivateKey feeScheduleKey, PrivateKey pauseKey)` | Creates an NFT type with optional metadata, KYC, fee schedule, and pause keys. |
+| `createNftType(String name, String symbol, String treasuryAccountId, String treasuryKey, String supplierKey, String metadataKey, String kycKey, String feeScheduleKey, String pauseKey)` | Creates an NFT type with optional metadata, KYC, fee schedule, and pause keys as strings. |
+| `createNftType(String name, String symbol, Account treasuryAccount, PrivateKey supplierKey, PrivateKey metadataKey, PrivateKey kycKey, PrivateKey feeScheduleKey, PrivateKey pauseKey)` | Creates an NFT type using an existing treasury account with optional metadata, KYC, fee schedule, and pause keys. |
+| `pauseNft(TokenId tokenId)` | Pauses an NFT type using the operator account key; the NFT type must have been created with the operator key as pause key. |
+| `pauseNft(TokenId tokenId, PrivateKey pauseKey)` | Pauses an NFT type using a custom pause key. |
+| `pauseNft(String tokenId)` | Pauses an NFT type using a token ID string and the operator account key. |
+| `pauseNft(String tokenId, String pauseKey)` | Pauses an NFT type using string token ID and pause key. |
+| `unpauseNft(TokenId tokenId)` | Unpauses an NFT type using the operator account key; the NFT type must have been created with the operator key as pause key. |
+| `unpauseNft(TokenId tokenId, PrivateKey pauseKey)` | Unpauses an NFT type using a custom pause key. |
+| `unpauseNft(String tokenId)` | Unpauses an NFT type using a token ID string and the operator account key. |
+| `unpauseNft(String tokenId, String pauseKey)` | Unpauses an NFT type using string token ID and pause key. |
 | `airdropNft(TokenId tokenId, long serialNumber, AccountId fromAccountId, PrivateKey fromAccountKey, AccountId toAccountId)` | Airdrops an NFT between accounts. May become pending if the receiver lacks auto-association slots. |
 | `airdropNft(TokenId tokenId, long serialNumber, Account fromAccount, AccountId toAccountId)` | Airdrops an NFT using an account object as sender. |
 | `airdropNfts(TokenId tokenId, List<Long> serialNumbers, AccountId fromAccountId, PrivateKey fromAccountKey, AccountId toAccountId)` | Airdrops multiple NFTs to a single receiver. |
@@ -446,14 +446,21 @@ long totalSupply = nftClient.wipeNfts(
 ## Pause NFT
 
 Pauses an NFT type. While it is paused, the NFT type cannot be used in any transaction until it is unpaused. The pause key of the NFT type must sign.
-```java title="pauseNft(TokenId tokenId)"
-nftClient.pauseNft(tokenId);
-```
-```java title="pauseNft(TokenId tokenId, PrivateKey pauseKey)"
-nftClient.pauseNft(tokenId, pauseKey);
-```
-!!! info
-    The NFT type must be created with a pause key. Without an explicit `pauseKey`, the operator account key is used.
+The NFT type must have been created with a pause key:
+```java title="createNftType(..., PrivateKey pauseKey)"
+PrivateKey supplierKey = PrivateKey.generateED25519();
+PrivateKey pauseKey = PrivateKey.generateED25519();
+TokenId tokenId = nftClient.createNftType(
+    "Pausable NFT",
+    "PNFT",
+    supplierKey,
+    null,
+    null,
+    null,
+    pauseKey
+);
+!!! warning
+    The overloads without a `pauseKey` parameter sign with the operator account key. They only succeed if the operator key was passed as `pauseKey` when the NFT type was created. No pause key is set by default: NFT types created with the other `createNftType` overloads have no pause key and can never be paused.
 
 ---
 

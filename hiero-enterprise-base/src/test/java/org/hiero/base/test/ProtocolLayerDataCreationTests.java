@@ -1407,8 +1407,13 @@ public class ProtocolLayerDataCreationTests {
 
     final TokenPauseRequest request = TokenPauseRequest.of(tokenId, pauseKey);
 
-    Assertions.assertEquals(tokenId, request.tokenId());
     Assertions.assertEquals(pauseKey, request.pauseKey());
+    Assertions.assertEquals(tokenId, TokenPauseRequest.of("0.0.123", pauseKey).tokenId());
+    Assertions.assertThrows(
+        NullPointerException.class, () -> TokenPauseRequest.of((TokenId) null, pauseKey));
+    Assertions.assertThrows(
+        NullPointerException.class, () -> TokenPauseRequest.of((String) null, pauseKey));
+    Assertions.assertThrows(NullPointerException.class, () -> TokenPauseRequest.of(tokenId, null));
   }
 
   @Test
@@ -1418,8 +1423,14 @@ public class ProtocolLayerDataCreationTests {
 
     final TokenUnpauseRequest request = TokenUnpauseRequest.of(tokenId, pauseKey);
 
-    Assertions.assertEquals(tokenId, request.tokenId());
     Assertions.assertEquals(pauseKey, request.pauseKey());
+    Assertions.assertEquals(tokenId, TokenUnpauseRequest.of("0.0.123", pauseKey).tokenId());
+    Assertions.assertThrows(
+        NullPointerException.class, () -> TokenUnpauseRequest.of((TokenId) null, pauseKey));
+    Assertions.assertThrows(
+        NullPointerException.class, () -> TokenUnpauseRequest.of((String) null, pauseKey));
+    Assertions.assertThrows(
+        NullPointerException.class, () -> TokenUnpauseRequest.of(tokenId, null));
   }
 
   @Test

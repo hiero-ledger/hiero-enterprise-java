@@ -1534,6 +1534,61 @@ public class NftClientImplTest {
   }
 
   @Test
+  void testCreateNftWithPauseKey() throws HieroException {
+    final TokenId tokenId = TokenId.fromString("1.2.3");
+    final TokenCreateResult tokenCreateResult = Mockito.mock(TokenCreateResult.class);
+    final String name = "TOKEN";
+    final String symbol = "NFT";
+    final PrivateKey supplierKey = PrivateKey.generateECDSA();
+    final PrivateKey treasuryKey = PrivateKey.generateECDSA();
+    final PrivateKey pauseKey = PrivateKey.generateECDSA();
+    final AccountId accountId = AccountId.fromString("1.2.3");
+    when(protocolLayerClient.executeTokenCreateTransaction(any(TokenCreateRequest.class)))
+        .thenReturn(tokenCreateResult);
+    when(tokenCreateResult.tokenId()).thenReturn(tokenId);
+    final TokenId result =
+        nftClientImpl.createNftType(
+            name, symbol, accountId, treasuryKey, supplierKey, null, null, null, pauseKey);
+    verify(protocolLayerClient, times(1))
+        .executeTokenCreateTransaction(tokenRequestCaptor.capture());
+    TokenCreateRequest tokenCreateRequest = tokenRequestCaptor.getValue();
+    Assertions.assertEquals(pauseKey, tokenCreateRequest.pauseKey());
+    Assertions.assertNull(tokenCreateRequest.feeScheduleKey());
+    Assertions.assertNull(tokenCreateRequest.kycKey());
+    Assertions.assertNull(tokenCreateRequest.metadataKey());
+    Assertions.assertEquals(supplierKey, tokenCreateRequest.supplyKey());
+    Assertions.assertEquals(accountId, tokenCreateRequest.treasuryAccountId());
+    Assertions.assertEquals(tokenId, result);
+  }
+
+  @Test
+  void testCreateNftWithSupplierAndPauseKey() throws HieroException {
+    final PrivateKey privateKey = PrivateKey.generateECDSA();
+    final AccountId accountId = AccountId.fromString("1.2.3");
+    final TokenId tokenId = TokenId.fromString("1.2.3");
+    final TokenCreateResult tokenCreateResult = Mockito.mock(TokenCreateResult.class);
+    final String name = "TOKEN";
+    final String symbol = "NFT";
+    final PrivateKey supplierKey = PrivateKey.generateECDSA();
+    final PrivateKey pauseKey = PrivateKey.generateECDSA();
+    when(operationalAccount.privateKey()).thenReturn(privateKey);
+    when(operationalAccount.accountId()).thenReturn(accountId);
+    when(protocolLayerClient.executeTokenCreateTransaction(any(TokenCreateRequest.class)))
+        .thenReturn(tokenCreateResult);
+    when(tokenCreateResult.tokenId()).thenReturn(tokenId);
+    final TokenId result =
+        nftClientImpl.createNftType(name, symbol, supplierKey, null, null, null, pauseKey);
+    verify(protocolLayerClient, times(1))
+        .executeTokenCreateTransaction(tokenRequestCaptor.capture());
+    TokenCreateRequest tokenCreateRequest = tokenRequestCaptor.getValue();
+    Assertions.assertEquals(pauseKey, tokenCreateRequest.pauseKey());
+    Assertions.assertEquals(accountId, tokenCreateRequest.treasuryAccountId());
+    Assertions.assertEquals(privateKey, tokenCreateRequest.treasuryKey());
+    Assertions.assertEquals(supplierKey, tokenCreateRequest.supplyKey());
+    Assertions.assertEquals(tokenId, result);
+  }
+
+  @Test
   void testPauseNft() throws HieroException {
     final TokenPauseResult result = Mockito.mock(TokenPauseResult.class);
 
@@ -1545,12 +1600,12 @@ public class NftClientImplTest {
 
     when(operationalAccount.privateKey()).thenReturn(pauseKey);
 
-    when(protocolLayerClient.executePauseTokenTransaction(any(TokenPauseRequest.class)))
+    when(protocolLayerClient.executeTokenPauseTransaction(any(TokenPauseRequest.class)))
         .thenReturn(result);
 
     nftClientImpl.pauseNft(tokenId);
 
-    verify(protocolLayerClient).executePauseTokenTransaction(pauseRequestCaptor.capture());
+    verify(protocolLayerClient).executeTokenPauseTransaction(pauseRequestCaptor.capture());
 
     final TokenPauseRequest request = pauseRequestCaptor.getValue();
 
@@ -1570,12 +1625,12 @@ public class NftClientImplTest {
 
     when(operationalAccount.privateKey()).thenReturn(pauseKey);
 
-    when(protocolLayerClient.executeUnpauseTokenTransaction(any(TokenUnpauseRequest.class)))
+    when(protocolLayerClient.executeTokenUnpauseTransaction(any(TokenUnpauseRequest.class)))
         .thenReturn(result);
 
     nftClientImpl.unpauseNft(tokenId);
 
-    verify(protocolLayerClient).executeUnpauseTokenTransaction(unpauseRequestCaptor.capture());
+    verify(protocolLayerClient).executeTokenUnpauseTransaction(unpauseRequestCaptor.capture());
 
     final TokenUnpauseRequest request = unpauseRequestCaptor.getValue();
 

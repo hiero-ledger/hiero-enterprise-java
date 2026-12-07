@@ -8,11 +8,11 @@ import java.util.Objects;
 import org.jspecify.annotations.NonNull;
 
 /**
- * Request to unpause an NFT type. Must be signed by the token pause key.
+ * Request to unpause a token. Must be signed by the token pause key.
  *
  * @param maxTransactionFee the max transaction fee
  * @param transactionValidDuration the transaction valid duration
- * @param tokenId the NFT type
+ * @param tokenId the token to unpause
  * @param pauseKey the pause key of the token
  */
 public record TokenUnpauseRequest(
@@ -21,8 +21,6 @@ public record TokenUnpauseRequest(
     @NonNull TokenId tokenId,
     @NonNull PrivateKey pauseKey)
     implements TransactionRequest {
-
-  @NonNull
   public TokenUnpauseRequest {
     Objects.requireNonNull(maxTransactionFee, "maxTransactionFee must not be null");
     Objects.requireNonNull(transactionValidDuration, "transactionValidDuration must not be null");
@@ -30,12 +28,18 @@ public record TokenUnpauseRequest(
     Objects.requireNonNull(pauseKey, "pauseKey must not be null");
   }
 
-  public static TokenUnpauseRequest of(
-      @NonNull final TokenId tokenId, @NonNull final PrivateKey pauseKey) {
-
-    Objects.requireNonNull(tokenId, "tokenId must not be null");
-    /*return of(TokenId.fromString(tokenId), pauseKey); - this line prevents project build*/
+  @NonNull
+  public static TokenUnpauseRequest of(@NonNull TokenId tokenId, @NonNull PrivateKey pauseKey) {
     return new TokenUnpauseRequest(
-        Hbar.fromTinybars(100_000_000), Duration.ofSeconds(120), tokenId, pauseKey);
+        TransactionRequest.DEFAULT_MAX_TRANSACTION_FEE,
+        TransactionRequest.DEFAULT_TRANSACTION_VALID_DURATION,
+        tokenId,
+        pauseKey);
+  }
+
+  @NonNull
+  public static TokenUnpauseRequest of(@NonNull String tokenId, @NonNull PrivateKey pauseKey) {
+    Objects.requireNonNull(tokenId, "tokenId must not be null");
+    return of(TokenId.fromString(tokenId), pauseKey);
   }
 }
