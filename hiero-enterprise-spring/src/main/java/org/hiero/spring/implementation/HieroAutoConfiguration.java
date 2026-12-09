@@ -133,7 +133,8 @@ public class HieroAutoConfiguration {
   MirrorNodeClient mirrorNodeClient(
       final HieroContext hieroContext,
       final HieroConfig hieroConfig,
-      final HieroProperties properties,final ObjectProvider<RestClient.Builder> restClientBuilderProvider) {
+      final HieroProperties properties,
+      final ObjectProvider<RestClient.Builder> restClientBuilderProvider) {
     final String mirrorNodeEndpoint =
         hieroConfig
             .getMirrorNodeRestUrl()
