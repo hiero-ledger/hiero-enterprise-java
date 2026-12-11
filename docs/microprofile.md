@@ -48,6 +48,10 @@ hiero.network.name=hedera-testnet
 | `hiero.network.mirror-node-java-rest` | *Optional.* Base URL for Mirror Node REST-Java (e.g. `http://localhost:8084` in Solo). Used for `/api/v1/network/*` on mirror-node 0.15x+. |
 | `hiero.network.requestTimeoutInMs` | *Optional.* Network request timeout threshold in milliseconds. |
 
+!!! warning "Use the DER-encoded private key"
+
+    Set `hiero.privateKey` to the DER-encoded private key, shown as "DER Encoded Private Key" in the Hedera Portal. A HEX-encoded key (`0x...`) is read as an ED25519 key, so with an ECDSA account the application starts normally but transactions fail with `INVALID_SIGNATURE`.
+
 ### Configure Custom Network Nodes
 
 If your enterprise environment requires connecting to specific nodes, you can override the default network configuration using:
