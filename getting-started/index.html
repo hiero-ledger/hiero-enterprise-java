@@ -1727,12 +1727,12 @@
 <p>The following configuration is required:</p>
 <ul>
 <li><strong>Operator Account ID</strong> — the account used to submit transactions and pay transaction fees.</li>
-<li><strong>Operator Private Key</strong> — the private key used to sign transactions on behalf of the operator account.</li>
+<li><strong>Operator Private Key</strong> — the DER-encoded private key used to sign transactions on behalf of the operator account.</li>
 <li><strong>Network Configuration</strong> — the target network (<code>testnet</code>, <code>previewnet</code>, or <code>mainnet</code>) or a custom node configuration.</li>
 </ul>
 <p>Don't have an account yet? Create a free Testnet account using the Hedera Portal.</p>
 <p><a class="md-button" href="https://portal.hedera.com">Create a Testnet Account</a></p>
-<p>After creating your account, keep your Account ID and private key available. You will need them when configuring Hiero Enterprise.</p>
+<p>After creating your account, keep your Account ID and private key available. You will need them when configuring Hiero Enterprise. Use the key shown as "DER Encoded Private Key" in the portal: a HEX-encoded key (<code>0x...</code>) is read as an ED25519 key, so with an ECDSA account transactions fail with <code>INVALID_SIGNATURE</code>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>Testnet provides 1000 HBAR for testing, which refreshes every 24 hours for development purposes.</p>

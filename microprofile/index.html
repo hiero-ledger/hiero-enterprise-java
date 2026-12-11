@@ -1762,6 +1762,10 @@
 </tr>
 </tbody>
 </table>
+<div class="admonition warning">
+<p class="admonition-title">Use the DER-encoded private key</p>
+<p>Set <code>hiero.privateKey</code> to the DER-encoded private key, shown as "DER Encoded Private Key" in the Hedera Portal. A HEX-encoded key (<code>0x...</code>) is read as an ED25519 key, so with an ECDSA account the application starts normally but transactions fail with <code>INVALID_SIGNATURE</code>.</p>
+</div>
 <h3 id="configure-custom-network-nodes">Configure Custom Network Nodes<a class="headerlink" href="#configure-custom-network-nodes" title="Permanent link">&para;</a></h3>
 <p>If your enterprise environment requires connecting to specific nodes, you can override the default network configuration using:</p>
 <div class="language-properties highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="na">hiero.accountId</span><span class="o">=</span><span class="s">YOUR_ACCOUNT_ID</span>
