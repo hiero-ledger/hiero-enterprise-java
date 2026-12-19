@@ -32,10 +32,12 @@ import org.hiero.base.protocol.data.TokenFreezeRequest;
 import org.hiero.base.protocol.data.TokenGrantKycRequest;
 import org.hiero.base.protocol.data.TokenMintRequest;
 import org.hiero.base.protocol.data.TokenMintResult;
+import org.hiero.base.protocol.data.TokenPauseRequest;
 import org.hiero.base.protocol.data.TokenRejectRequest;
 import org.hiero.base.protocol.data.TokenRevokeKycRequest;
 import org.hiero.base.protocol.data.TokenTransferRequest;
 import org.hiero.base.protocol.data.TokenUnfreezeRequest;
+import org.hiero.base.protocol.data.TokenUnpauseRequest;
 import org.hiero.base.protocol.data.TokenUpdateNftsRequest;
 import org.hiero.base.protocol.data.TokenUpdateRequest;
 import org.hiero.base.protocol.data.TokenWipeRequest;
@@ -75,11 +77,22 @@ public class NftClientImpl implements NftClient {
   public TokenId createNftType(
       @NonNull final String name,
       @NonNull final String symbol,
-      @NonNull final AccountId treasuryAccountId,
-      @NonNull final PrivateKey treasuryKey)
+      @NonNull final PrivateKey supplierKey,
+      @Nullable final PrivateKey metadataKey,
+      @Nullable final PrivateKey kycKey,
+      @Nullable final PrivateKey feeScheduleKey,
+      @Nullable final PrivateKey pauseKey)
       throws HieroException {
     return createNftType(
-        name, symbol, treasuryAccountId, treasuryKey, operationalAccount.privateKey());
+        name,
+        symbol,
+        operationalAccount.accountId(),
+        operationalAccount.privateKey(),
+        supplierKey,
+        metadataKey,
+        kycKey,
+        feeScheduleKey,
+        pauseKey);
   }
 
   @Override
@@ -88,7 +101,11 @@ public class NftClientImpl implements NftClient {
       @NonNull final String symbol,
       @NonNull final AccountId treasuryAccountId,
       @NonNull final PrivateKey treasuryKey,
-      @NonNull final PrivateKey supplierKey)
+      @NonNull final PrivateKey supplierKey,
+      @Nullable final PrivateKey metadataKey,
+      @Nullable final PrivateKey kycKey,
+      @Nullable final PrivateKey feeScheduleKey,
+      @Nullable final PrivateKey pauseKey)
       throws HieroException {
     final TokenCreateRequest request =
         TokenCreateRequest.of(
@@ -97,19 +114,15 @@ public class NftClientImpl implements NftClient {
             treasuryAccountId,
             treasuryKey,
             TokenType.NON_FUNGIBLE_UNIQUE,
-            supplierKey);
+            supplierKey,
+            metadataKey,
+            null,
+            null,
+            kycKey,
+            feeScheduleKey,
+            pauseKey);
     final TokenCreateResult tokenCreateResult = client.executeTokenCreateTransaction(request);
     return tokenCreateResult.tokenId();
-  }
-
-  @Override
-  public TokenId createNftType(
-      @NonNull final String name,
-      @NonNull final String symbol,
-      @NonNull final PrivateKey supplierKey,
-      @NonNull final PrivateKey metadataKey)
-      throws HieroException {
-    return createNftType(name, symbol, supplierKey, metadataKey, null);
   }
 
   @Override
@@ -201,6 +214,35 @@ public class NftClientImpl implements NftClient {
             null,
             kycKey,
             feeScheduleKey);
+    final TokenCreateResult tokenCreateResult = client.executeTokenCreateTransaction(request);
+    return tokenCreateResult.tokenId();
+  }
+
+  public TokenId createNftType(
+      @NonNull final String name,
+      @NonNull final String symbol,
+      @NonNull final AccountId treasuryAccountId,
+      @NonNull final PrivateKey treasuryKey,
+      @NonNull final PrivateKey supplierKey,
+      @Nullable final PrivateKey metadataKey,
+      @Nullable final PrivateKey kycKey,
+      @Nullable final PrivateKey feeScheduleKey,
+      @Nullable final PrivateKey pasueKey)
+      throws HieroException {
+    final TokenCreateRequest request =
+        TokenCreateRequest.of(
+            name,
+            symbol,
+            treasuryAccountId,
+            treasuryKey,
+            TokenType.NON_FUNGIBLE_UNIQUE,
+            supplierKey,
+            metadataKey,
+            null,
+            null,
+            kycKey,
+            feeScheduleKey,
+            pasueKey);
     final TokenCreateResult tokenCreateResult = client.executeTokenCreateTransaction(request);
     return tokenCreateResult.tokenId();
   }
@@ -388,6 +430,32 @@ public class NftClientImpl implements NftClient {
         TokenWipeRequest.of(tokenId, accountId, serialNumbers, wipeKey);
     final TokenWipeResult result = client.executeWipeTokenTransaction(request);
     return result.totalSupply();
+  }
+
+  @Override
+  public void pauseNft(@NonNull TokenId tokenId) throws HieroException {
+    pauseNft(tokenId, operationalAccount.privateKey());
+  }
+
+  public void pauseNft(@NonNull TokenId tokenId, @NonNull PrivateKey pauseKey)
+      throws HieroException {
+    Objects.requireNonNull(tokenId, "tokenId must not be null");
+    Objects.requireNonNull(pauseKey, "pauseKey must not be null");
+    final TokenPauseRequest request = TokenPauseRequest.of(tokenId, pauseKey);
+    client.executeTokenPauseTransaction(request);
+  }
+
+  @Override
+  public void unpauseNft(@NonNull TokenId tokenId) throws HieroException {
+    unpauseNft(tokenId, operationalAccount.privateKey());
+  }
+
+  public void unpauseNft(@NonNull TokenId tokenId, @NonNull PrivateKey pauseKey)
+      throws HieroException {
+    Objects.requireNonNull(tokenId, "tokenId must not be null");
+    Objects.requireNonNull(pauseKey, "pauseKey must not be null");
+    final TokenUnpauseRequest request = TokenUnpauseRequest.of(tokenId, pauseKey);
+    client.executeTokenUnpauseTransaction(request);
   }
 
   @Override

@@ -1169,63 +1169,144 @@ public interface NftClient {
   }
 
   /**
-   * Transfer an NFT to another account.
+   * Create a new NFT type with optional metadata, KYC, fee schedule, and pause keys. The operator
+   * account is used as treasury. A pause key is required to pause or unpause the NFT type later
+   * (see {@link #pauseNft}).
    *
-   * @param tokenId the ID of the NFT type
-   * @param serialNumber the serial number of the NFT
-   * @param fromAccountId the ID of the account that holds the NFT
-   * @param fromAccountKey the private key of the account that holds the NFT
-   * @param toAccountId the ID of the account that should receive the NFT
-   * @throws HieroException if the NFT could not be transferred
+   * @param name the name of the NFT type
+   * @param symbol the symbol of the NFT type
+   * @param supplierKey the private key of the supplier account
+   * @param metadataKey the private key authorized to update NFT serial metadata, or null
+   * @param kycKey the private key authorized to grant or revoke KYC, or null
+   * @param feeScheduleKey the private key authorized to update the custom fee schedule, or null
+   * @param pauseKey the private key authorized to pause and unpause the NFT type, or null
+   * @return the ID of the new NFT type
+   * @throws HieroException if the NFT type could not be created
    */
-  void transferNft(
-      @NonNull TokenId tokenId,
-      long serialNumber,
-      @NonNull AccountId fromAccountId,
-      @NonNull PrivateKey fromAccountKey,
-      @NonNull AccountId toAccountId)
+  @NonNull TokenId createNftType(
+      @NonNull String name,
+      @NonNull String symbol,
+      @NonNull PrivateKey supplierKey,
+      @Nullable PrivateKey metadataKey,
+      @Nullable PrivateKey kycKey,
+      @Nullable PrivateKey feeScheduleKey,
+      @Nullable PrivateKey pauseKey)
       throws HieroException;
 
   /**
-   * Transfer an NFT to another account.
+   * Create a new NFT type with optional metadata, KYC, fee schedule, and pause keys. A pause key is
+   * required to pause or unpause the NFT type later (see {@link #pauseNft}).
    *
-   * @param tokenId the ID of the NFT type
-   * @param serialNumber the serial number of the NFT
-   * @param fromAccount the account that holds the NFT
-   * @param toAccountId the ID of the account that should receive the NFT
-   * @throws HieroException if the NFT could not be transferred
+   * @param name the name of the NFT type
+   * @param symbol the symbol of the NFT type
+   * @param treasuryAccountId the ID of the treasury account
+   * @param treasuryKey the private key of the treasury account
+   * @param supplierKey the private key of the supplier account
+   * @param metadataKey the private key authorized to update NFT serial metadata, or null
+   * @param kycKey the private key authorized to grant or revoke KYC, or null
+   * @param feeScheduleKey the private key authorized to update the custom fee schedule, or null
+   * @param pauseKey the private key authorized to pause and unpause the NFT type, or null
+   * @return the ID of the new NFT type
+   * @throws HieroException if the NFT type could not be created
    */
-  default void transferNft(
-      @NonNull TokenId tokenId,
-      long serialNumber,
-      @NonNull Account fromAccount,
-      @NonNull AccountId toAccountId)
+  @NonNull TokenId createNftType(
+      @NonNull String name,
+      @NonNull String symbol,
+      @NonNull AccountId treasuryAccountId,
+      @NonNull PrivateKey treasuryKey,
+      @NonNull PrivateKey supplierKey,
+      @Nullable PrivateKey metadataKey,
+      @Nullable PrivateKey kycKey,
+      @Nullable PrivateKey feeScheduleKey,
+      @Nullable PrivateKey pauseKey)
+      throws HieroException;
+
+  /**
+   * Create a new NFT type with optional metadata, KYC, fee schedule, and pause keys.
+   *
+   * @param name the name of the NFT type
+   * @param symbol the symbol of the NFT type
+   * @param treasuryAccountId the ID of the treasury account
+   * @param treasuryKey the private key of the treasury account
+   * @param supplierKey the private key of the supplier account
+   * @param metadataKey the private key authorized to update NFT serial metadata, or null
+   * @param kycKey the private key authorized to grant or revoke KYC, or null
+   * @param feeScheduleKey the private key authorized to update the custom fee schedule, or null
+   * @param pauseKey the private key authorized to pause and unpause the NFT type, or null
+   * @return the ID of the new NFT type
+   * @throws HieroException if the NFT type could not be created
+   */
+  @NonNull
+  default TokenId createNftType(
+      @NonNull String name,
+      @NonNull String symbol,
+      @NonNull String treasuryAccountId,
+      @NonNull String treasuryKey,
+      @NonNull String supplierKey,
+      @Nullable String metadataKey,
+      @Nullable String kycKey,
+      @Nullable String feeScheduleKey,
+      @Nullable String pauseKey)
       throws HieroException {
-    Objects.requireNonNull(fromAccount, "fromAccount must not be null");
-    transferNft(
-        tokenId, serialNumber, fromAccount.accountId(), fromAccount.privateKey(), toAccountId);
+    Objects.requireNonNull(treasuryAccountId, "treasuryAccountId must not be null");
+    Objects.requireNonNull(treasuryKey, "treasuryKey must not be null");
+    Objects.requireNonNull(supplierKey, "supplierKey must not be null");
+    return createNftType(
+        name,
+        symbol,
+        AccountId.fromString(treasuryAccountId),
+        PrivateKey.fromStringDER(treasuryKey),
+        PrivateKey.fromStringDER(supplierKey),
+        metadataKey == null ? null : PrivateKey.fromStringDER(metadataKey),
+        kycKey == null ? null : PrivateKey.fromStringDER(kycKey),
+        feeScheduleKey == null ? null : PrivateKey.fromStringDER(feeScheduleKey),
+        pauseKey == null ? null : PrivateKey.fromStringDER(pauseKey));
   }
 
   /**
-   * Transfer NFTs to another account.
+   * Create a new NFT type with optional metadata, KYC, fee schedule, and pause keys.
    *
-   * @param tokenId the ID of the NFT type
-   * @param serialNumbers the serial numbers of the NFTs
-   * @param fromAccountId the ID of the account that holds the NFTs
-   * @param fromAccountKey the private key of the account that holds the NFTs
-   * @param toAccountId the ID of the account that should receive the NFTs
-   * @throws HieroException if the NFTs could not be transferred
+   * @param name the name of the NFT type
+   * @param symbol the symbol of the NFT type
+   * @param treasuryAccount the treasury account
+   * @param supplierKey the private key of the supplier account
+   * @param metadataKey the private key authorized to update NFT serial metadata, or null
+   * @param kycKey the private key authorized to grant or revoke KYC, or null
+   * @param feeScheduleKey the private key authorized to update the custom fee schedule, or null
+   * @param pauseKey the private key authorized to pause and unpause the NFT type, or null
+   * @return the ID of the new NFT type
+   * @throws HieroException if the NFT type could not be created
    */
-  void transferNfts(
-      @NonNull TokenId tokenId,
-      @NonNull List<Long> serialNumbers,
-      @NonNull AccountId fromAccountId,
-      @NonNull PrivateKey fromAccountKey,
-      @NonNull AccountId toAccountId)
-      throws HieroException;
+  @NonNull
+  default TokenId createNftType(
+      @NonNull String name,
+      @NonNull String symbol,
+      @NonNull Account treasuryAccount,
+      @NonNull PrivateKey supplierKey,
+      @Nullable PrivateKey metadataKey,
+      @Nullable PrivateKey kycKey,
+      @Nullable PrivateKey feeScheduleKey,
+      @Nullable PrivateKey pauseKey)
+      throws HieroException {
+    Objects.requireNonNull(treasuryAccount, "treasuryAccount must not be null");
+    return createNftType(
+        name,
+        symbol,
+        treasuryAccount.accountId(),
+        treasuryAccount.privateKey(),
+        supplierKey,
+        metadataKey,
+        kycKey,
+        feeScheduleKey,
+        pauseKey);
+  }
 
   /**
-   * Transfer NFTs to another account.
+   * Pauses an NFT type. The operator account key is used as the pause key, so this only succeeds if
+   * the operator key was passed as {@code pauseKey} when the NFT type was created. A paused NFT
+   * type cannot be used in any transaction until it is unpaused.
+   *
+   * <p>/** Transfer NFTs to another account.
    *
    * @param tokenId the ID of the NFT type
    * @param serialNumbers the serial numbers of the NFTs
