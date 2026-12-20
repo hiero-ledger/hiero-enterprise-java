@@ -271,7 +271,7 @@ public class ProtocolLayerClientImpl implements ProtocolLayerClient {
             .setMaxTransactionFee(request.maxTransactionFee())
             .setTransactionValidDuration(request.transactionValidDuration())
             .setContents(request.contents())
-            .setTransactionMemo(request.fileMemo())
+            .setFileMemo(request.fileMemo())
             .setKeys(Objects.requireNonNull(hieroContext.getOperatorAccount().publicKey()));
     if (request.expirationTime() != null) {
       transaction.setExpirationTime(request.expirationTime());
@@ -297,13 +297,15 @@ public class ProtocolLayerClientImpl implements ProtocolLayerClient {
         new FileUpdateTransaction()
             .setMaxTransactionFee(request.maxTransactionFee())
             .setTransactionValidDuration(request.transactionValidDuration())
-            .setFileId(request.fileId())
-            .setTransactionMemo(request.fileMemo());
+            .setFileId(request.fileId());
     if (request.contents() != null) {
       transaction.setContents(request.contents());
     }
     if (request.expirationTime() != null) {
       transaction.setExpirationTime(request.expirationTime());
+    }
+    if (request.fileMemo() != null && !request.fileMemo().isEmpty()) {
+      transaction.setFileMemo(request.fileMemo());
     }
     final TransactionReceipt receipt =
         executeTransactionAndWaitOnReceipt(transaction, TransactionType.FILE_UPDATE);
