@@ -33,6 +33,8 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import com.hedera.hashgraph.sdk.FileInfoQuery;
+import org.hiero.base.protocol.data.TransactionRequest;
 
 @SpringBootTest(classes = HieroTestConfig.class)
 public class ProtocolLayerClientTests {
@@ -113,6 +115,28 @@ public class ProtocolLayerClientTests {
   }
 
   @Test
+  void testCreateFileWithMemo() throws Exception {
+    // given
+    final String memo = "my-file-memo";
+    final FileCreateRequest request =
+            new FileCreateRequest(
+                    TransactionRequest.DEFAULT_MAX_TRANSACTION_FEE,
+                    TransactionRequest.DEFAULT_TRANSACTION_VALID_DURATION,
+                    "Hello, Hedera!".getBytes(),
+                    null,
+                    memo);
+
+    // when
+    final FileCreateResult result = protocolLayerClient.executeFileCreateTransaction(request);
+
+    // then
+    final String fileMemo =
+            new FileInfoQuery().setFileId(result.fileId()).execute(hieroContext.getClient()).fileMemo;
+    Assertions.assertEquals(memo, fileMemo);
+  }
+
+
+  @Test
   void testFileDelete() throws Exception {
     // given
     final byte[] contents = "Hello, Hedera!".getBytes();
@@ -157,6 +181,29 @@ public class ProtocolLayerClientTests {
     Assertions.assertEquals(Status.SUCCESS, contractCreateResult.status());
     Assertions.assertNotNull(contractCreateResult.transactionId());
     Assertions.assertNotNull(contractCreateResult.contractId());
+  }
+
+  @Test
+  void testUpdateFileContentsKeepsMemo() throws Exception {
+    // given
+    final String memo = "my-file-memo";
+    final FileCreateRequest createRequest =
+            new FileCreateRequest(
+                    TransactionRequest.DEFAULT_MAX_TRANSACTION_FEE,
+                    TransactionRequest.DEFAULT_TRANSACTION_VALID_DURATION,
+                    "Hello, Hedera!".getBytes(),
+                    null,
+                    memo);
+    final FileId fileId = protocolLayerClient.executeFileCreateTransaction(createRequest).fileId();
+
+    // when
+    protocolLayerClient.executeFileUpdateRequestTransaction(
+            FileUpdateRequest.of(fileId, "Updated content".getBytes()));
+
+    // then
+    final String fileMemo =
+            new FileInfoQuery().setFileId(fileId).execute(hieroContext.getClient()).fileMemo;
+    Assertions.assertEquals(memo, fileMemo);
   }
 
   @Test
