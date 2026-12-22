@@ -141,7 +141,10 @@ public class HieroAutoConfiguration {
 
     // Clone so the base URL is never set on a RestClient.Builder bean shared with the app.
     final RestClient.Builder builder =
-        restClientBuilderProvider.getIfUnique(RestClient::builder).clone().baseUrl(baseUri);
+        restClientBuilderProvider
+            .getIfUnique(RestClient::builder)
+            .clone()
+            .baseUrl(mirrorNodeEndpoint);
     Optional<String> mirrorNodeJavaRest =
         Optional.ofNullable(properties.getNetwork().getMirrorNodeJavaRest())
             .filter(s -> !s.isBlank());
