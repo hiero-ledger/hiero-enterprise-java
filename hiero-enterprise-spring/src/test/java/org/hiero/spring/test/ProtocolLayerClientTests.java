@@ -206,6 +206,35 @@ public class ProtocolLayerClientTests {
   }
 
   @Test
+  void testUpdateFileMemoToEmptyClearsMemo() throws Exception {
+    // given
+    final String memo = "my-file-memo";
+    final FileCreateRequest createRequest =
+        new FileCreateRequest(
+            TransactionRequest.DEFAULT_MAX_TRANSACTION_FEE,
+            TransactionRequest.DEFAULT_TRANSACTION_VALID_DURATION,
+            "Hello, Hedera!".getBytes(),
+            null,
+            memo);
+    final FileId fileId = protocolLayerClient.executeFileCreateTransaction(createRequest).fileId();
+
+    // when
+    protocolLayerClient.executeFileUpdateRequestTransaction(
+        new FileUpdateRequest(
+            TransactionRequest.DEFAULT_MAX_TRANSACTION_FEE,
+            TransactionRequest.DEFAULT_TRANSACTION_VALID_DURATION,
+            fileId,
+            null,
+            null,
+            ""));
+
+    // then
+    final String fileMemo =
+        new FileInfoQuery().setFileId(fileId).execute(hieroContext.getClient()).fileMemo;
+    Assertions.assertEquals("", fileMemo);
+  }
+
+  @Test
   void testTooLargeFile() {
     // given
     final byte[] contents = new byte[FileCreateRequest.FILE_MAX_SIZE + 1];

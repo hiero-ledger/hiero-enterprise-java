@@ -304,7 +304,7 @@ public class ProtocolLayerClientImpl implements ProtocolLayerClient {
     if (request.expirationTime() != null) {
       transaction.setExpirationTime(request.expirationTime());
     }
-    if (request.fileMemo() != null && !request.fileMemo().isEmpty()) {
+    if (request.fileMemo() != null) {
       transaction.setFileMemo(request.fileMemo());
     }
     final TransactionReceipt receipt =
