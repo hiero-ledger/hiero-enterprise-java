@@ -16,8 +16,6 @@ public record FileUpdateRequest(
     @Nullable String fileMemo)
     implements TransactionRequest {
 
-  private static final String DEFAULT_FILE_MEMO = "";
-
   public static final int FILE_CREATE_MAX_BYTES = 2048;
 
   public FileUpdateRequest {
@@ -34,7 +32,7 @@ public record FileUpdateRequest(
         fileId,
         contents,
         null,
-        DEFAULT_FILE_MEMO);
+        null);
   }
 
   public static FileUpdateRequest of(@NonNull FileId fileId, @NonNull Instant expirationTime) {
@@ -44,6 +42,6 @@ public record FileUpdateRequest(
         fileId,
         null,
         expirationTime,
-        DEFAULT_FILE_MEMO);
+        null);
   }
 }
