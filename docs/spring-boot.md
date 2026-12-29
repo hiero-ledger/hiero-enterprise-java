@@ -26,7 +26,7 @@ Configure your operator account credentials and target network in `application.p
 === "application.properties"
     ```properties
     spring.hiero.accountId=YOUR_ACCOUNT_ID
-    spring.hiero.privateKey=YOUR_PRIVATE_KEY
+    spring.hiero.privateKey=YOUR_DER_ENCODED_PRIVATE_KEY
     spring.hiero.network.name=hedera-testnet
     ```
 
@@ -35,7 +35,7 @@ Configure your operator account credentials and target network in `application.p
     spring:
         hiero:
             accountId: YOUR_ACCOUNT_ID
-            privateKey: YOUR_PRIVATE_KEY
+            privateKey: YOUR_DER_ENCODED_PRIVATE_KEY
             network:
                 name: hedera-testnet
     ```
@@ -45,11 +45,15 @@ Configure your operator account credentials and target network in `application.p
 | Property                                                                                                                                                                  | Description                                                                                        |
 |:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:---------------------------------------------------------------------------------------------------|
 | `spring.hiero.accountId`                                                                                                                                                  | **Required.** Your Hiero operator account ID.                                                      |
-| `spring.hiero.privateKey`                                                                                                                                                 | **Required.** Your private key used to sign transactions.                                          |
+| `spring.hiero.privateKey`                                                                                                                                                 | **Required.** Your DER-encoded private key used to sign transactions.                              |
 | `spring.hiero.network.name`                                                                                                                                               | Target network name. Valid values: `hedera-mainnet`, `hedera-testnet`. (Default `hedera-mainnet`). |
 | `spring.hiero.network.mirrorNode`                                                                                                                                         | *Optional.* Explicit endpoint URL for a custom mirror node.                                        |
 | `spring.hiero.network.mirror-node-java-rest`                                                                                                                              | *Optional.* Base URL for Mirror Node REST-Java (e.g. `http://localhost:8084` in Solo). Used for `/api/v1/network/*` on mirror-node 0.15x+. |
 | `spring.hiero.network.requestTimeoutInMs`                                                                                                                                 | *Optional.* Network request timeout threshold in milliseconds.                                     |
+
+!!! warning "Use the DER-encoded private key"
+
+    Set `spring.hiero.privateKey` to the DER-encoded private key, shown as "DER Encoded Private Key" in the Hedera Portal. A HEX-encoded key (`0x...`) is read as an ED25519 key, so with an ECDSA account the application starts normally but transactions fail with `INVALID_SIGNATURE`.
 
 ---
 

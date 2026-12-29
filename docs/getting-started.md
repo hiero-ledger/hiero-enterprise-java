@@ -49,14 +49,14 @@ To connect to a Hiero network, you must configure an operator account and networ
 The following configuration is required:
 
 - **Operator Account ID** — the account used to submit transactions and pay transaction fees.
-- **Operator Private Key** — the private key used to sign transactions on behalf of the operator account.
+- **Operator Private Key** — the DER-encoded private key used to sign transactions on behalf of the operator account.
 - **Network Configuration** — the target network (`testnet`, `previewnet`, or `mainnet`) or a custom node configuration.
 
 Don't have an account yet? Create a free Testnet account using the Hedera Portal.
 
 [Create a Testnet Account](https://portal.hedera.com){ .md-button }
 
-After creating your account, keep your Account ID and private key available. You will need them when configuring Hiero Enterprise.
+After creating your account, keep your Account ID and private key available. You will need them when configuring Hiero Enterprise. Use the key shown as "DER Encoded Private Key" in the portal: a HEX-encoded key (`0x...`) is read as an ED25519 key, so with an ECDSA account transactions fail with `INVALID_SIGNATURE`.
 
 !!! warning
 
