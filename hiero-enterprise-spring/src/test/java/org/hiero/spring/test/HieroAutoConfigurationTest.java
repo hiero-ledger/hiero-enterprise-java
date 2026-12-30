@@ -41,8 +41,7 @@ class HieroAutoConfigurationTest {
           context.getBean(MirrorNodeClient.class).queryAccount(AccountId.fromString("0.0.1001"));
 
           Assertions.assertEquals(
-              List.of(
-                  URI.create("https://testnet.mirrornode.hedera.com:443/api/v1/accounts/0.0.1001")),
+              List.of(URI.create("https://testnet.mirrornode.hedera.com/api/v1/accounts/0.0.1001")),
               interceptedRequests);
         });
   }
