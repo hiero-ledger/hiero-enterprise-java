@@ -50,6 +50,8 @@ import org.hiero.base.protocol.data.TokenGrantKycRequest;
 import org.hiero.base.protocol.data.TokenGrantKycResult;
 import org.hiero.base.protocol.data.TokenMintRequest;
 import org.hiero.base.protocol.data.TokenMintResult;
+import org.hiero.base.protocol.data.TokenPauseRequest;
+import org.hiero.base.protocol.data.TokenPauseResult;
 import org.hiero.base.protocol.data.TokenRejectRequest;
 import org.hiero.base.protocol.data.TokenRejectResult;
 import org.hiero.base.protocol.data.TokenRevokeKycRequest;
@@ -58,6 +60,8 @@ import org.hiero.base.protocol.data.TokenTransferRequest;
 import org.hiero.base.protocol.data.TokenTransferResult;
 import org.hiero.base.protocol.data.TokenUnfreezeRequest;
 import org.hiero.base.protocol.data.TokenUnfreezeResult;
+import org.hiero.base.protocol.data.TokenUnpauseRequest;
+import org.hiero.base.protocol.data.TokenUnpauseResult;
 import org.hiero.base.protocol.data.TokenUpdateNftsRequest;
 import org.hiero.base.protocol.data.TokenUpdateNftsResult;
 import org.hiero.base.protocol.data.TokenUpdateRequest;
@@ -1527,6 +1531,111 @@ public class NftClientImplTest {
         () ->
             nftClientImpl.wipeNfts(
                 tokenId, Set.of(1L), AccountId.fromString("0.0.1"), (PrivateKey) null));
+  }
+
+  @Test
+  void testCreateNftWithPauseKey() throws HieroException {
+    final TokenId tokenId = TokenId.fromString("1.2.3");
+    final TokenCreateResult tokenCreateResult = Mockito.mock(TokenCreateResult.class);
+    final String name = "TOKEN";
+    final String symbol = "NFT";
+    final PrivateKey supplierKey = PrivateKey.generateECDSA();
+    final PrivateKey treasuryKey = PrivateKey.generateECDSA();
+    final PrivateKey pauseKey = PrivateKey.generateECDSA();
+    final AccountId accountId = AccountId.fromString("1.2.3");
+    when(protocolLayerClient.executeTokenCreateTransaction(any(TokenCreateRequest.class)))
+        .thenReturn(tokenCreateResult);
+    when(tokenCreateResult.tokenId()).thenReturn(tokenId);
+    final TokenId result =
+        nftClientImpl.createNftType(
+            name, symbol, accountId, treasuryKey, supplierKey, null, null, null, pauseKey);
+    verify(protocolLayerClient, times(1))
+        .executeTokenCreateTransaction(tokenRequestCaptor.capture());
+    TokenCreateRequest tokenCreateRequest = tokenRequestCaptor.getValue();
+    Assertions.assertEquals(pauseKey, tokenCreateRequest.pauseKey());
+    Assertions.assertNull(tokenCreateRequest.feeScheduleKey());
+    Assertions.assertNull(tokenCreateRequest.kycKey());
+    Assertions.assertNull(tokenCreateRequest.metadataKey());
+    Assertions.assertEquals(supplierKey, tokenCreateRequest.supplyKey());
+    Assertions.assertEquals(accountId, tokenCreateRequest.treasuryAccountId());
+    Assertions.assertEquals(tokenId, result);
+  }
+
+  @Test
+  void testCreateNftWithSupplierAndPauseKey() throws HieroException {
+    final PrivateKey privateKey = PrivateKey.generateECDSA();
+    final AccountId accountId = AccountId.fromString("1.2.3");
+    final TokenId tokenId = TokenId.fromString("1.2.3");
+    final TokenCreateResult tokenCreateResult = Mockito.mock(TokenCreateResult.class);
+    final String name = "TOKEN";
+    final String symbol = "NFT";
+    final PrivateKey supplierKey = PrivateKey.generateECDSA();
+    final PrivateKey pauseKey = PrivateKey.generateECDSA();
+    when(operationalAccount.privateKey()).thenReturn(privateKey);
+    when(operationalAccount.accountId()).thenReturn(accountId);
+    when(protocolLayerClient.executeTokenCreateTransaction(any(TokenCreateRequest.class)))
+        .thenReturn(tokenCreateResult);
+    when(tokenCreateResult.tokenId()).thenReturn(tokenId);
+    final TokenId result =
+        nftClientImpl.createNftType(name, symbol, supplierKey, null, null, null, pauseKey);
+    verify(protocolLayerClient, times(1))
+        .executeTokenCreateTransaction(tokenRequestCaptor.capture());
+    TokenCreateRequest tokenCreateRequest = tokenRequestCaptor.getValue();
+    Assertions.assertEquals(pauseKey, tokenCreateRequest.pauseKey());
+    Assertions.assertEquals(accountId, tokenCreateRequest.treasuryAccountId());
+    Assertions.assertEquals(privateKey, tokenCreateRequest.treasuryKey());
+    Assertions.assertEquals(supplierKey, tokenCreateRequest.supplyKey());
+    Assertions.assertEquals(tokenId, result);
+  }
+
+  @Test
+  void testPauseNft() throws HieroException {
+    final TokenPauseResult result = Mockito.mock(TokenPauseResult.class);
+
+    final TokenId tokenId = TokenId.fromString("1.2.3");
+    final PrivateKey pauseKey = PrivateKey.generateECDSA();
+
+    final ArgumentCaptor<TokenPauseRequest> pauseRequestCaptor =
+        ArgumentCaptor.forClass(TokenPauseRequest.class);
+
+    when(operationalAccount.privateKey()).thenReturn(pauseKey);
+
+    when(protocolLayerClient.executeTokenPauseTransaction(any(TokenPauseRequest.class)))
+        .thenReturn(result);
+
+    nftClientImpl.pauseNft(tokenId);
+
+    verify(protocolLayerClient).executeTokenPauseTransaction(pauseRequestCaptor.capture());
+
+    final TokenPauseRequest request = pauseRequestCaptor.getValue();
+
+    Assertions.assertEquals(tokenId, request.tokenId());
+    Assertions.assertEquals(pauseKey, request.pauseKey());
+  }
+
+  @Test
+  void testUnpauseNft() throws HieroException {
+    final TokenUnpauseResult result = Mockito.mock(TokenUnpauseResult.class);
+
+    final TokenId tokenId = TokenId.fromString("1.2.3");
+    final PrivateKey pauseKey = PrivateKey.generateECDSA();
+
+    final ArgumentCaptor<TokenUnpauseRequest> unpauseRequestCaptor =
+        ArgumentCaptor.forClass(TokenUnpauseRequest.class);
+
+    when(operationalAccount.privateKey()).thenReturn(pauseKey);
+
+    when(protocolLayerClient.executeTokenUnpauseTransaction(any(TokenUnpauseRequest.class)))
+        .thenReturn(result);
+
+    nftClientImpl.unpauseNft(tokenId);
+
+    verify(protocolLayerClient).executeTokenUnpauseTransaction(unpauseRequestCaptor.capture());
+
+    final TokenUnpauseRequest request = unpauseRequestCaptor.getValue();
+
+    Assertions.assertEquals(tokenId, request.tokenId());
+    Assertions.assertEquals(pauseKey, request.pauseKey());
   }
 
   @Test
